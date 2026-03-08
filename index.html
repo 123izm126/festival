@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>文化祭マップ</title>
+
+<style>
+
+body{
+font-family:sans-serif;
+background:#f5f5f5;
+text-align:center;
+}
+
+h1{
+margin:20px;
+}
+
+#mapContainer{
+position:relative;
+display:inline-block;
+}
+
+#map{
+max-width:90vw;
+height:auto;
+border:3px solid #444;
+}
+
+.pin{
+position:absolute;
+width:24px;
+height:24px;
+background:red;
+border-radius:50%;
+transform:translate(-50%,-100%);
+cursor:pointer;
+border:2px solid white;
+}
+
+.popup{
+position:absolute;
+background:white;
+padding:10px;
+border-radius:10px;
+border:2px solid #444;
+box-shadow:0 4px 10px rgba(0,0,0,0.3);
+max-width:200px;
+}
+
+textarea{
+width:100%;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>文化祭マップ</h1>
+<p>マップをクリックしてピンを追加できます</p>
+
+<div id="mapContainer">
+
+<img id="map" src="map.png">
+
+</div>
+
+<script>
+
+const container = document.getElementById("mapContainer");
+
+container.addEventListener("click", function(e){
+
+if(e.target.classList.contains("pin")) return;
+
+const rect = container.getBoundingClientRect();
+
+const x = e.clientX - rect.left;
+const y = e.clientY - rect.top;
+
+createPin(x,y,"ここに説明を書いてください");
+
+});
+
+function createPin(x,y,text){
+
+const pin = document.createElement("div");
+pin.className = "pin";
+
+pin.style.left = x+"px";
+pin.style.top = y+"px";
+
+pin.dataset.text = text;
+
+pin.addEventListener("click",function(e){
+
+e.stopPropagation();
+
+showPopup(pin);
+
+});
+
+container.appendChild(pin);
+
+}
+
+function showPopup(pin){
+
+const old = document.querySelector(".popup");
+if(old) old.remove();
+
+const popup = document.createElement("div");
+popup.className="popup";
+
+popup.style.left = pin.style.left;
+popup.style.top = pin.style.top;
+
+popup.innerHTML = `
+<textarea>${pin.dataset.text}</textarea>
+<br>
+<button>保存</button>
+`;
+
+popup.querySelector("button").onclick = function(){
+
+pin.dataset.text = popup.querySelector("textarea").value;
+popup.remove();
+
+};
+
+container.appendChild(popup);
+
+}
+
+</script>
+
+</body>
+</html>
